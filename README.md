@@ -1,5 +1,7 @@
 # StyLi — AI Wardrobe & Virtual Try-On
 
+**Live Showcase:** https://prerna-risingstar.github.io/StyLii/
+
 **StyLi** is an Android smart-wardrobe and AI styling app built with **Kotlin + Jetpack Compose**, paired with a **Python Flask** backend for studio garment rendering, neural virtual try-on (outfits + footwear), and conversational outfit styling.
 
 ---

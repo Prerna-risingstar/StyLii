@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyLi — AI Wardrobe, Stylist &amp; Virtual Try-On</title>
+  <meta name="description" content="StyLi is an AI-powered smart wardrobe, outfit stylist, and neural virtual try-on Android app built with Kotlin, Jetpack Compose, and Python Flask." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #0C0B0D;
+      --surface: #141315;
+      --surface-elevated: #1D1B1F;
+      --border: #2B282E;
+      --ink: #F3EEE6;
+      --ink-muted: #9C958C;
+      --accent: #C5123F;
+      --accent-soft: #331820;
+      --success: #4CAF7D;
+      --rail: #66615C;
+      --floor: #3A363D;
+      --shadow: rgba(0, 0, 0, 0.55);
+    }
+
+    body.light {
+      --paper: #F7F4EE;
+      --surface: #FFFFFF;
+      --surface-elevated: #EFEAE0;
+      --border: #E0D9CE;
+      --ink: #171514;
+      --ink-muted: #716A61;
+      --accent: #C5123F;
+      --accent-soft: #FCE8ED;
+      --success: #2E7D52;
+      --rail: #A8A095;
+      --floor: #D2C9BC;
+      --shadow: rgba(23, 21, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .micro {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--paper) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .brand-name {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      border-color: #e01b4d;
+      background: #d81647;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--success);
+      margin-bottom: 20px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 5.5vw, 64px);
+      line-height: 1.04;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 520px;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 500px;
+    }
+
+    .stat {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Phone Mockup */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phone {
+      width: 340px;
+      max-width: 100%;
+      border-radius: 34px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: 0 28px 70px var(--shadow);
+      overflow: hidden;
+    }
+
+    .phone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phone-badge {
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--success);
+      color: var(--success);
+      background: var(--surface-elevated);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .phone-body {
+      padding: 16px;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .phone-screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .phone-screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rail-bar {
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--rail), transparent);
+      margin: 6px 0 4px;
+    }
+
+    .rack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .garment-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .garment-card img {
+      width: 100%;
+      height: 98px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .garment-card span {
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .chat-bubble-user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      padding: 10px 12px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 12px;
+      max-width: 85%;
+    }
+
+    .chat-bubble-aira {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 14px 14px 14px 4px;
+      font-size: 12px;
+    }
+
+    .outfit-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--floor);
+    }
+
+    .outfit-strip img {
+      width: 100%;
+      height: 64px;
+      object-fit: contain;
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .fix-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .fix-item .micro {
+      color: var(--success);
+      font-size: 9px;
+    }
+
+    .fix-item strong {
+      display: block;
+      font-size: 12px;
+      margin: 2px 0;
+    }
+
+    .fix-item p {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .phone-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 10px 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .dock-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .dock-tab.active {
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 32px;
+    }
+
+    .section-head .micro {
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .section-head h2 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    pre {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: var(--ink);
+      margin-top: 12px;
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-mark">S</span>
+        <span class="brand-name serif">StyLi</span>
+      </a>
+      <div class="nav-actions">
+        <button id="themeToggle" class="btn" type="button">Light Mode</button>
+        <a class="btn" href="https://github.com/Prerna-risingstar/StyLii" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn btn-primary" href="#setup">Run Locally</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" style="border-top:none;">
+      <div>
+        <div class="pill micro">
+          <span class="pill-dot"></span>
+          Kotlin + Jetpack Compose · Python AI Server
+        </div>
+        <h1 class="serif">Your smart wardrobe, styled by <em>AI</em> &amp; tried on for real.</h1>
+        <p>
+          <strong>StyLi</strong> digitizes your clothes onto a clean studio rack, pairs outfits with
+          your personal AI stylist <strong>AIRA</strong>, and lets you try on complete looks — tops,
+          bottoms, dresses, and footwear — directly on your own photo.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/Prerna-risingstar/StyLii" target="_blank" rel="noopener">Explore Source Code</a>
+          <a class="btn" href="#architecture">How It Works</a>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <strong>Full VTO</strong>
+            <span>Clothes + Footwear</span>
+          </div>
+          <div class="stat">
+            <strong>Studio Rail</strong>
+            <span>Hole-Free Cutouts</span>
+          </div>
+          <div class="stat">
+            <strong>8 Fixes</strong>
+            <span>Zero-Lag Smooth UI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Phone Demo -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-top">
+            <span class="micro" style="color:var(--ink-muted)">STYLI · AI WARDROBE</span>
+            <span class="phone-badge">8 FIXES: ON</span>
+          </div>
+          <div class="phone-body">
+            <!-- Screen 1: Wardrobe -->
+            <div class="phone-screen active" data-screen="wardrobe">
+              <div>
+                <span class="micro" style="color:var(--ink-muted)">YOUR RAIL · 7 PIECES</span>
+                <div class="rail-bar"></div>
+              </div>
+              <div class="rack-grid">
+                <div class="garment-card">
+                  <img src="./assets/garment_red_tshirt.png" alt="Red T-Shirt" />
+                  <span>Red t-shirt</span>
+                </div>
+                <div class="garment-card">
+                  <img src="./assets/garment_black_dress.png" alt="Black Dress" />
+                  <span>Black dress</span>
+                </div>
+                <div class="garment-card">
+                  <img src="./assets/garment_blue_jeans.png" alt="Blue Jeans" />
+                  <span>Blue jeans</span>
+                </div>
+                <div class="garment-card">
+                  <img src="./assets/garment_black_sandal.png" alt="Black Sandal" />
+                  <span>Black sandal</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Screen 2: AIRA Stylist -->
+            <div class="phone-screen" data-screen="stylist">
+              <span class="micro" style="color:var(--ink-muted)">AIRA · PERSONAL STYLIST</span>
+              <div class="chat-bubble-user">Help me put together an easy casual outfit for tomorrow.</div>
+              <div class="chat-bubble-aira">
+                <strong style="display:block; margin-bottom:4px;">Effortlessly relaxed</strong>
+                Balanced 3-piece look using your red tee, relaxed blue denim, and black sandals.
+                <div class="outfit-strip">
+                  <img src="./assets/garment_red_tshirt.png" alt="Red Tee" />
+                  <img src="./assets/garment_blue_jeans.png" alt="Blue Jeans" />
+                  <img src="./assets/garment_black_sandal.png" alt="Black Sandals" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Screen 3: Fitting Room -->
+            <div class="phone-screen" data-screen="tryon">
+              <span class="micro" style="color:var(--ink-muted)">MIX A LOOK · FITTING ROOM</span>
+              <div class="garment-card" style="padding:14px;">
+                <img src="./assets/garment_maroon_top.png" alt="Maroon Top" style="height:105px;" />
+                <span>Top · Maroon Ribbed Top</span>
+              </div>
+              <div class="rack-grid">
+                <div class="garment-card">
+                  <img src="./assets/garment_black_skirt.png" alt="Black Skirt" style="height:76px;" />
+                  <span>Black skirt</span>
+                </div>
+                <div class="garment-card">
+                  <img src="./assets/garment_black_sandal.png" alt="Black Sandal" style="height:76px;" />
+                  <span>Black sandal</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Screen 4: Bug Fixes -->
+            <div class="phone-screen" data-screen="fixes">
+              <span class="micro" style="color:var(--accent)">WHAT WE FIXED</span>
+              <div class="fix-item">
+                <span class="micro">FIX #4 · WARDROBE &amp; STYLIST</span>
+                <strong>No more scroll lag</strong>
+                <p>Pictures load once in the background and stay cached in memory.</p>
+              </div>
+              <div class="fix-item">
+                <span class="micro">FIX #7 · WARDROBE RACK</span>
+                <strong>Clean hanger alignment</strong>
+                <p>Studio-hung cutouts without white edge smudges or stripe holes.</p>
+              </div>
+              <div class="fix-item">
+                <span class="micro">FIX #1 · STYLIST HOME</span>
+                <strong>Responsive outfit cards</strong>
+                <p>Cards always sit cleanly above the Ask AIRA bar on every screen.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-dock">
+            <button class="dock-tab active" data-target="wardrobe">Wardrobe</button>
+            <button class="dock-tab" data-target="stylist">Stylist</button>
+            <button class="dock-tab" data-target="tryon">Fitting</button>
+            <button class="dock-tab" data-target="fixes">Fixes</button>
+          </div>
+        </div>
+        <span class="micro" style="color:var(--ink-muted)">Tap the phone tabs above to preview StyLi screens</span>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="section-head">
+        <span class="micro">CORE CAPABILITIES</span>
+        <h2 class="serif">Built for real clothes, real photos, and smooth speed.</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag">01 · Wardrobe Rail</span>
+          <h3>Studio Garment Hanging</h3>
+          <p>Upload any clothing photo and StyLi isolates tops, bottoms, dresses, and shoes cleanly — even striped fabrics — and hangs them neatly on a dark studio rack.</p>
+        </div>
+        <div class="card">
+          <span class="tag">02 · Neural VTO</span>
+          <h3>Outfits + Footwear Try-On</h3>
+          <p>Dresses your full-body photo in selected wardrobe items including shoes, sandals, and crocs, with a quick Try-On vs Original toggle.</p>
+        </div>
+        <div class="card">
+          <span class="tag">03 · AIRA Assistant</span>
+          <h3>AI Outfit Styling</h3>
+          <p>Ask AIRA for casual, work, or evening looks built directly from your own wardrobe pieces, then jump straight into the Fitting Room or Try-On.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture">
+      <div class="section-head">
+        <span class="micro">ARCHITECTURE</span>
+        <h2 class="serif">Frontend, Backend &amp; Gradle — cleanly separated.</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag">Frontend · Kotlin + Compose</span>
+          <h3>What You See &amp; Tap</h3>
+          <p>100% Jetpack Compose UI with Material 3: Wardrobe rack, Fitting Room carousel, Try-On stage, AIRA Chat, Saved Looks, Profile, and Bug-Fix Inspector.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Backend · Kotlin + Python</span>
+          <h3>App Logic &amp; AI Server</h3>
+          <p>Kotlin handles image compression, local persistence, and REST calls; Python Flask runs ONNX segmentation (<code>u2net_cloth_seg</code>, <code>u2netp</code>) and neural VTO.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Build · Gradle Kotlin DSL</span>
+          <h3>Packaging &amp; Dependencies</h3>
+          <p>Gradle manages Compose BOM, Material icons, Android SDK 36 compilation, and builds the installable <code>StyLi</code> Android APK.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup -->
+    <section id="setup">
+      <div class="section-head">
+        <span class="micro">QUICK START</span>
+        <h2 class="serif">Run StyLi on your machine &amp; phone.</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Start the Python AI Server</h3>
+          <p>Install dependencies, place ONNX weights inside <code>cutout-server/models/</code>, copy <code>.env.example</code> to <code>.env</code>, and launch port <code>8787</code>:</p>
+          <pre>pip install flask flask-cors numpy onnxruntime pillow requests scipy gradio_client
+python -u cutout-server/server.py</pre>
+        </div>
+        <div class="card">
+          <h3>2. Build &amp; Install the Android App</h3>
+          <p>Forward port <code>8787</code> over USB with ADB and build the APK using Gradle:</p>
+          <pre>adb reverse tcp:8787 tcp:8787
+cd new-project
+./gradlew :app:installDebug</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span><strong>StyLi</strong> — AI Wardrobe &amp; Virtual Try-On</span>
+    <span>Source: <a href="https://github.com/Prerna-risingstar/StyLii" style="color:var(--ink);" target="_blank" rel="noopener">github.com/Prerna-risingstar/StyLii</a></span>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.dock-tab');
+    const screens = document.querySelectorAll('.phone-screen');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.target;
+        tabs.forEach(t => t.classList.toggle('active', t === tab));
+        screens.forEach(s => s.classList.toggle('active', s.dataset.screen === target));
+      });
+    });
+
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light');
+      toggle.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+    });
+  </script>
+</body>
+</html>
