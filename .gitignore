@@ -8,6 +8,7 @@ cutout-server/.env
 apk-backup/
 extracted-files/
 *.apk
+!docs/downloads/StyLi.apk
 *.aab
 *.onnx
 cutout-server/models/
