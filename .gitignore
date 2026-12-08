@@ -1,0 +1,36 @@
+# Secrets & local environment
+.env
+cutout-server/.env
+*.keystore
+*.jks
+
+# Large binaries & reference APK/bundles (exceed GitHub limits)
+apk-backup/
+extracted-files/
+*.apk
+*.aab
+*.onnx
+cutout-server/models/
+
+# Server generated cache & Python artifacts
+cutout-server/rendered_assets/
+cutout-server/__pycache__/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Android / Gradle / Kotlin build & local machine files
+new-project/.gradle/
+new-project/.kotlin/
+new-project/build/
+new-project/app/build/
+new-project/local.properties
+*.iml
+.idea/
+
+# Temporary / stray folders
+push/
+*.log
+.DS_Store
+Thumbs.db
